@@ -17,7 +17,7 @@ pub fn build(b: *std.Build) void {
                 .cpu_arch = .wasm32,
                 .os_tag = .freestanding,
             }),
-            .optimize = .ReleaseSmall,
+            .optimize = .small,
         }),
     });
     engine.entry = .disabled;
@@ -34,7 +34,7 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .root_source_file = b.path("scripts/editor_gen.zig"),
             .target = b.graph.host,
-            .optimize = .Debug,
+            .optimize = .debug,
             .imports = &.{
                 .{
                     .name = "pjsx",
@@ -95,7 +95,7 @@ pub fn build(b: *std.Build) void {
     serve.addArg("--root");
     serve.addDirectoryArg(site);
     serve.addArgs(&.{ "--response-bytes-max", "8388608", "--port", "8300" });
-    if (b.args) |args| serve.addArgs(args);
+    serve.addPassthruArgs();
     b.step("serve", "Serve the editor, its manual tests and unit tests at http://127.0.0.1:8300").dependOn(&serve.step);
 
     // Publr's tidy, holding this repo to the workspace's options rule (STYLE.md) alone so far.
@@ -104,7 +104,7 @@ pub fn build(b: *std.Build) void {
         .root_module = b.createModule(.{
             .root_source_file = b.path("../publr/scripts/tidy.zig"),
             .target = b.graph.host,
-            .optimize = .Debug,
+            .optimize = .debug,
         }),
     });
     const run_tidy = b.addRunArtifact(tidy);
@@ -118,7 +118,7 @@ pub fn build(b: *std.Build) void {
 /// as an input and an edit anywhere re-runs the tool.
 fn declare_inputs(b: *std.Build, run: *std.Build.Step.Run, dir: []const u8) void {
     const io = b.graph.io;
-    const base = b.pathFromRoot(dir);
+    const base = b.root.joinString(b.graph.arena, dir) catch @panic("out of memory");
     var handle = std.Io.Dir.cwd().openDir(io, base, .{
         .iterate = true,
     }) catch {
