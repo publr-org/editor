@@ -97,7 +97,18 @@ function readDraft(): DesignSystem | null {
   }
 }
 
+let draftTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** The draft kept a moment after the last change, not on every change: writing the whole
+ * system to storage each keystroke is the cost, not the change. */
 function writeDraft(): void {
+  if (!props.draftKey) return;
+  if (draftTimer) clearTimeout(draftTimer);
+  draftTimer = setTimeout(writeDraftNow, 300);
+}
+
+function writeDraftNow(): void {
+  draftTimer = null;
   if (!props.draftKey) return;
   try {
     if (state.dirty) localStorage.setItem(props.draftKey, JSON.stringify({ base: published, system }));

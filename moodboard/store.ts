@@ -6,6 +6,7 @@ import { fetchFigmaFrame, parseFigmaUrl } from "./figma";
 import { inspectFontFile } from "./font-file";
 import { MOODBOARD_DEFAULT_WIDTH, copyItems, fontFaceLabel, moodboardItemId } from "./model";
 import type { BoardPoint, MoodboardItem } from "./model";
+import { equal } from "../model/equal";
 
 /** Stores one file (an image or a font) and says where it lives. */
 export type MoodboardUpload = (file: File) => Promise<{ src: string; alt?: string }>;
@@ -284,7 +285,7 @@ export function start(next: MoodboardOptions): void {
 /** Replace the cards from outside (a load, a revert); no `onChange`. An echo of the
  * board's own last commit changes nothing. */
 export function setItems(items: readonly MoodboardItem[]): void {
-  if (JSON.stringify(items) === JSON.stringify(state.items)) return;
+  if (equal(items, state.items)) return;
   state.items = copyItems(items);
   loadFaces(state.items);
   growTexts();

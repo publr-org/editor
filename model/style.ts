@@ -6,6 +6,7 @@
 // arbitrary value (`text-[13px]`, `bg-[#ff0000]`). Classes with a variant the lens is
 // not reading (`hover:`), or a modifier (`bg-white/5`), are never matched.
 import type { Theme } from "./theme";
+import { equal } from "./equal";
 
 /** A lens's value: a theme key, an arbitrary CSS value, or a fixed option's class. */
 export type LensValue = { key: string } | { custom: string } | null;
@@ -324,7 +325,7 @@ export function readBox<K extends string>(classes: string, box: Box<K>, theme: T
   return values;
 }
 
-const sameValue = (a: LensValue, b: LensValue) => JSON.stringify(a) === JSON.stringify(b);
+const sameValue = (a: LensValue, b: LensValue) => equal(a, b);
 
 /** The class list with the given parts set to `value` (null clears them), re-encoded as compactly as it reads. */
 export function writeBox<K extends string>(classes: string, box: Box<K>, theme: Theme, parts: readonly K[], value: LensValue, variant: Variant = ""): string {

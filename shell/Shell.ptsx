@@ -39,6 +39,7 @@ import { Sidebar } from "./Sidebar.ptsx";
 import { SlashPicker } from "./SlashPicker.ptsx";
 import { SurfaceLabel } from "./SurfaceLabel.ptsx";
 import { Topbar } from "./Topbar.ptsx";
+import { equal } from "../model/equal";
 
 /** The canvas viewport's devices, narrowest first: the width each previews at. */
 export const DEVICES = [
@@ -784,7 +785,7 @@ export function layoutStage(): void {
   }
   // Only what changed is written: a redraw of the surfaces remounts their frames.
   for (const [key, value] of Object.entries(next) as [keyof typeof next, never][]) {
-    if (JSON.stringify(state[key]) !== JSON.stringify(value)) (state as Record<string, unknown>)[key] = value;
+    if (!equal(state[key], value)) (state as Record<string, unknown>)[key] = value;
   }
   // An isolated sheet keeps its own height when the pane resizes under it.
   if (session?.isolation) sizeSheet();

@@ -14,6 +14,7 @@ import type { Corner, Lens, LensValue, Option, Side, Variant } from "../model/st
 import type { Theme } from "../model/theme";
 import type { Block } from "../model/types";
 import { isImageValue } from "../model/types";
+import { equal } from "../model/equal";
 
 // ── view types ──────────────────────────────────────────────────────────
 
@@ -221,7 +222,7 @@ const boxProp = (box: BoxDef, label: string, parts: readonly Side[]): Prop =>
     readAt(block, theme, variant) {
       const values = readBox(block.classes, box, theme, variant);
       const first = values[parts[0]];
-      return parts.every((part) => JSON.stringify(values[part]) === JSON.stringify(first)) ? first : null;
+      return parts.every((part) => equal(values[part], first)) ? first : null;
     },
     writeAt: (block, theme, variant, value) => writeBox(block.classes, box, theme, parts, value, variant),
     options: (theme) => theme.spacing.map(({ key, value, label: name }) => ({ key, value, label: name })),
@@ -841,7 +842,7 @@ const presetValue = (prop: (typeof TEXT_STYLE_PROPS)[number], key: string | unde
 function activeTextStyle(block: Block, theme: Theme, device: Device): string {
   return (
     theme.textStyles.find((style) =>
-      TEXT_STYLE_PROPS.every((prop) => JSON.stringify(PROPS[prop].read(block, theme, device)) === JSON.stringify(presetValue(prop, style.styles[prop]))),
+      TEXT_STYLE_PROPS.every((prop) => equal(PROPS[prop].read(block, theme, device), presetValue(prop, style.styles[prop]))),
     )?.key ?? ""
   );
 }
@@ -924,7 +925,7 @@ export function boxScale(theme: Theme, kind: BoxKind): { key: string; label: str
 export function sharedValue(block: Block, theme: Theme, kind: BoxKind, parts: string[], device: Device = "mobile"): LensValue {
   const values = boxValuesFor(block, theme, BOXES[kind], kind === "radius" ? CORNERS : SIDES, device);
   const first = values[parts[0]];
-  return parts.every((part) => JSON.stringify(values[part]) === JSON.stringify(first)) ? first : null;
+  return parts.every((part) => equal(values[part], first)) ? first : null;
 }
 
 const PANE_TITLES: Record<string, string> = { padding: Publr.t("Padding"), margin: Publr.t("Margin"), border: Publr.t("Border"), radius: Publr.t("Border Radius") };

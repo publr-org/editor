@@ -17,6 +17,7 @@ import { flatten, locate, pathTo } from "./tree";
 import type { Location } from "./tree";
 import type { Block, FieldValue, Fields, Model, Settings } from "./types";
 import { RAW_TYPE } from "./types";
+import { equal } from "./equal";
 
 /** Where a block goes: a parent's slot (null parent: the top level) at an index. */
 export type Place = { parent: string | null; slot: string | null; index: number };
@@ -154,7 +155,7 @@ export class Editor {
   // ── selection (no history) ──────────────────────────────────────────────
 
   select(selection: Selection): void {
-    const same = JSON.stringify(selection) === JSON.stringify(this.selection);
+    const same = equal(selection, this.selection);
     this.selection = selection;
     this.history.seal();
     if (!same) this.emit({ kind: "selection", ids: [] });
@@ -175,7 +176,7 @@ export class Editor {
     const block = this.getBlock(id);
     if (!block || !(field in block.fields)) return false;
     if (options.source === "input" && !this.policy.isEditable(block)) return false;
-    if (JSON.stringify(block.fields[field]) === JSON.stringify(value)) return false;
+    if (equal(block.fields[field], value)) return false;
     const typing = options.source === "input";
     this.commit(
       () => {
@@ -193,10 +194,10 @@ export class Editor {
     if (!block || !type) return false;
     const fallback = type.defaults[name];
     const current = name in block.settings ? block.settings[name] : fallback;
-    if (JSON.stringify(current) === JSON.stringify(value)) return false;
+    if (equal(current, value)) return false;
     this.commit(
       () => {
-        if (fallback !== undefined && JSON.stringify(value) === JSON.stringify(fallback)) delete block.settings[name];
+        if (fallback !== undefined && equal(value, fallback)) delete block.settings[name];
         else if (value === undefined) delete block.settings[name];
         else block.settings[name] = structuredClone(value);
       },
