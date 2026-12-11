@@ -2,7 +2,7 @@
     .name = .publr_editor,
     .fingerprint = 0xf974407d042739a3,
     .version = "0.1.0",
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         // Build-time only: the compiler that lowers every module, the jit engine the
         // canvas compiles live classes with, and the http server the harness is served by.
